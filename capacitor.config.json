@@ -1,0 +1,9 @@
+{
+  "appId": "jp.yorimichi.sekibocollection",
+  "appName": "石棒コレクション",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#21161a"
+  }
+}

@@ -1,0 +1,9 @@
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
+
+rmSync('www', { recursive: true, force: true });
+mkdirSync('www');
+for (const file of ['index.html', 'privacy.html', 'pixel.css', 'pixel.js', 'title-logo-v1.png', 'title-background-v1.png']) {
+  cpSync(file, `www/${file}`);
+}
+cpSync('icons', 'www/icons', { recursive: true });
+console.log('Built bundled collection in www/');
