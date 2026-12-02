@@ -2,7 +2,9 @@
 
 ## 現在地
 
-ローカルのHTMLと画像をアプリに同梱するCapacitor構成、CodemagicのTestFlightビルド設定、1024pxアイコンを用意済み。Bundle ID案は `jp.yorimichi.sekibocollection`。このIDがApple Developer側で未使用か確認する。
+ローカルのHTMLと画像をアプリに同梱するCapacitor構成、CodemagicのTestFlightビルド設定、1024pxアイコンを用意済み。GitHubリポジトリ `shunpedesu/sekibo-collection` とCodemagicアプリを接続済み。Bundle IDは `jp.yorimichi.sekibocollection` を設定している。
+
+2026-12-02の初回ビルドは、CodemagicがこのBundle ID用のApp Store配布プロファイルを見つけられず、ビルド開始前に停止した。Apple Developer側のApp IDとCodemagicの署名プロファイル設定が次の作業。
 
 ## 既存3アプリと同じ流れ
 
