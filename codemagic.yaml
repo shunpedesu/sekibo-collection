@@ -22,6 +22,7 @@ workflows:
           npx cap add ios
           sh scripts/patch-ios.sh
           npx cap sync ios
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14\.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/Pods/Pods.xcodeproj/project.pbxproj
       - name: Set app icon
         script: |
           cp icons/app-icon-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
