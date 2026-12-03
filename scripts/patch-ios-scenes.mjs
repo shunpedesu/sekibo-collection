@@ -29,7 +29,7 @@ const marker = '    func applicationWillResignActive(_ application: UIApplicatio
 const sceneHandlers = `    // iOS 13+ delivers URL and universal-link launches through scenes.
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         for context in connectionOptions.urlContexts {
-            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: context.options)
+            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: [:])
         }
         for activity in connectionOptions.userActivities {
             _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, continue: activity, restorationHandler: { _ in })
@@ -38,7 +38,7 @@ const sceneHandlers = `    // iOS 13+ delivers URL and universal-link launches t
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         for context in URLContexts {
-            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: context.options)
+            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: [:])
         }
     }
 
