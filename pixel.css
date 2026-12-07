@@ -36,3 +36,10 @@
 @keyframes screenBoom{0%,100%{transform:translate(0,0)}15%{transform:translate(-6px,3px)}30%{transform:translate(7px,-4px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(4px,3px)}75%{transform:translate(-2px,1px)}}
 @media(max-width:390px){.title-intro{gap:8px}.title-intro>span{letter-spacing:.25em}}
 @media(prefers-reduced-motion:reduce){.title-intro,.title-intro *,.logo.logo-slam,.screen.boom,.screen.boom .game{animation:none!important;transition:none!important}}
+
+/* Make each game's destination visible before opening its details. */
+.game img{flex:1;min-height:0;height:auto}
+.game .platform-label{z-index:2;flex:0 0 auto;width:max-content;max-width:100%;margin:0 auto 3px;padding:2px 5px 1px;overflow:hidden;background:#302a37;border:1px solid #8d795c;color:#f7dea8;font:700 clamp(6px,1.45vw,8px)/1.2 monospace;letter-spacing:.015em;white-space:nowrap;text-overflow:ellipsis}
+.game .name{flex:0 0 auto}
+.modal-meta .modal-platform{color:#fff0c7;border-color:#c89b58;background:#45352d;font-weight:700}
+@media(max-height:650px){.game .platform-label{margin-bottom:1px;padding:1px 3px;font-size:6px}}
