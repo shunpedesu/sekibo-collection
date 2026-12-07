@@ -6,6 +6,8 @@
 
 2026-12-02の初回ビルドは、CodemagicがこのBundle ID用のApp Store配布プロファイルを見つけられず、ビルド開始前に停止した。Apple Developer側のApp IDとCodemagicの署名プロファイル設定が次の作業。
 
+2026-12-07: v1.5.2のWeb素材を `npm run ios:sync` でiOSプロジェクトへ同期済み。Windows環境にはXcodeとCocoaPodsがないため、IPAの作成は未実施。Codemagicの署名プロファイル設定後、Macビルドで確認する。
+
 ## 既存3アプリと同じ流れ
 
 1. このフォルダをGitHubの新しいリポジトリに登録し、Codemagicへ接続。
