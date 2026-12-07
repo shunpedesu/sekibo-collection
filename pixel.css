@@ -39,7 +39,16 @@
 
 /* Make each game's destination visible before opening its details. */
 .game img{flex:1;min-height:0;height:auto}
-.game .platform-label{z-index:2;flex:0 0 auto;width:max-content;max-width:100%;margin:0 auto 3px;padding:2px 5px 1px;overflow:hidden;background:#302a37;border:1px solid #8d795c;color:#f7dea8;font:700 clamp(6px,1.45vw,8px)/1.2 monospace;letter-spacing:.015em;white-space:nowrap;text-overflow:ellipsis}
 .game .name{flex:0 0 auto}
 .modal-meta .modal-platform{color:#fff0c7;border-color:#c89b58;background:#45352d;font-weight:700}
-@media(max-height:650px){.game .platform-label{margin-bottom:1px;padding:1px 3px;font-size:6px}}
+@media(max-height:650px){}
+
+/* Show where a tap goes and keep the full artwork visible in the detail card. */
+.title-intro.fading:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 44%,#fff8d9 0%,#ffe19a99 12%,transparent 56%);animation:impactFlash .42s ease-out both}
+@keyframes impactFlash{0%{opacity:0;transform:scale(.12)}35%{opacity:.92;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+.game .destination-label{z-index:2;flex:0 0 auto;width:max-content;max-width:100%;margin:0 auto 3px;padding:2px 5px 1px;overflow:hidden;background:#302a37;border:1px solid #8d795c;color:#f7dea8;font:700 clamp(6px,1.45vw,8px)/1.2 monospace;letter-spacing:.015em;white-space:nowrap;text-overflow:ellipsis}
+.modal-meta .modal-destination{color:#fff0c7;border-color:#c89b58;background:#45352d;font-weight:700}
+.modal-art{display:grid;place-items:center;height:clamp(240px,36vh,300px);min-height:240px;padding:8px;background:radial-gradient(ellipse at center,#494052,#28232e 75%)}
+.modal-art img{display:block;width:min(100%,300px);height:100%;max-height:100%;object-fit:contain;object-position:center center;padding:8px}
+@media(max-height:650px){.modal-art{height:clamp(200px,32vh,240px);min-height:200px}.game .destination-label{margin-bottom:1px;padding:1px 3px;font-size:6px}}
+@media(prefers-reduced-motion:reduce){.title-intro.fading:after{animation:none;opacity:0}}
