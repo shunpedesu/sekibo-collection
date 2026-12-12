@@ -81,8 +81,8 @@ function title(record){
   if(Number(record.no)<=21) return record.name.split('（飛騨')[0];
   return '石棒　'+figure;
 }
-function rank(){
-  const scores=catalog.map(record=>{
+function rank(pool){
+  const scores=pool.map(record=>{
     let distance=0;
     answers.forEach((answer,i)=>{
       distance+=(record.traits[i%axes.length]-answer)**2;
@@ -92,14 +92,14 @@ function rank(){
   scores.sort((a,b)=>a.distance-b.distance || a.record.no.localeCompare(b.record.no));
   return scores.map(item=>item.record);
 }
-function finalists(ranked){
+function distinctRecords(ranked){
   const seen=new Set();
   return ranked.filter(record=>{
     const key=reference(record);
     if(seen.has(key)) return false;
     seen.add(key);
     return true;
-  }).slice(0,3);
+  });
 }
 function openMuseum(record){
   document.querySelector('#object').textContent=title(record);
@@ -115,6 +115,67 @@ function openMuseum(record){
 }
 document.querySelector('#close').onclick=()=>museum.close();
 museum.onclose=()=>document.querySelector('#viewer').replaceChildren();
+const field=document.querySelector('#field');
+const tiles=new Map();
+function layoutField(){
+  const total=tiles.size;
+  if(!total) return;
+  const width=field.clientWidth;
+  const height=field.clientHeight;
+  let columns=1;
+  let size=0;
+  for(let n=1;n<=total;n++){
+    const cell=Math.min(width/n,height/Math.ceil(total/n));
+    if(cell>size){
+      size=cell;
+      columns=n;
+    }
+  }
+  const rows=Math.ceil(total/columns);
+  // Center short rows and keep the scanner's order as the field contracts.
+  const ordered=[...tiles].sort(([a],[b])=>a.localeCompare(b));
+  let index=0;
+  for(let row=0;row<rows;row++){
+    const length=Math.round(total*(row+1)/rows)-index;
+    for(let col=0;col<length;col++){
+      const tile=ordered[index++][1];
+      const x=width/2+(col-length/2)*size;
+      const y=height/2+(row-rows/2)*size;
+      tile.style.width=size+'px';
+      tile.style.height=size+'px';
+      tile.style.transform='translate('+x+'px,'+y+'px)';
+    }
+  }
+}
+new ResizeObserver(layoutField).observe(field);
+function displayField(records){
+  const keep=new Set(records.map(item=>item.no));
+  for(const [no,tile] of tiles){
+    if(keep.has(no)) continue;
+    tiles.delete(no);
+    tile.inert=true;
+    if(reduced) tile.remove();
+    else {
+      const fade=tile.animate([{opacity:1,scale:1},{opacity:0,scale:.1}],{duration:320,fill:'forwards'});
+      fade.onfinish=()=>tile.remove();
+    }
+  }
+  for(const record of records){
+    if(tiles.has(record.no)) continue;
+    const tile=document.createElement('button');
+    tile.setAttribute('aria-label','No.'+record.no+' '+title(record)+'を3Dで見る');
+    const image=new Image();
+    image.src=imagePath(record);
+    image.alt='';
+    tile.append(image);
+    tile.onclick=()=>openMuseum(record);
+    tiles.set(record.no,tile);
+    field.append(tile);
+    if(!reduced) image.animate([{opacity:0,scale:.2},{opacity:1,scale:1}],{duration:520});
+  }
+  layoutField();
+  guide.textContent='石棒をタップして3Dで観察';
+}
 function display(record){
   preview.src=imagePath(record);
   preview.alt=record.name;
@@ -123,7 +184,7 @@ function display(record){
   if(!reduced) preview.animate([{opacity:.25,transform:'scale(.82)'},{opacity:1,transform:'scale(1)'}],{duration:550,easing:'ease-out'});
 }
 function result(ranked){
-  const [winner,...others]=finalists(ranked);
+  const [winner,...others]=ranked;
   display(winner);
   const matches=axes.map((axis,i)=>{
     const value=winner.traits[i];
@@ -150,62 +211,62 @@ function result(ranked){
     image.src=imagePath(record);
     button.prepend(image);
   });
-  action('もう一度診断する',()=>{answers.length=0;show(true)});
+  action('もう一度診断する',restart);
 }
-function show(intro=false){
+const pools=[catalog];
+function answerQuestion(value){
+  const pool=pools[answers.length];
+  answers.push(value);
+  const step=answers.length;
+  const ranked=rank(pool);
+  // 最後の5件は同じ資料の別撮影をまとめ、最終3件を別々の資料にする。
+  const eligible=step===questions.length-1?distinctRecords(ranked):ranked;
+  pools.push(eligible.slice(0,counts[step]));
+  show();
+}
+function restart(){
+  answers.length=0;
+  pools.length=1;
+  show(true);
+}
+function show(intro=false,reveal=false){
   const step=answers.length;
   const done=step===questions.length;
-  document.body.dataset.page=intro?'intro':done?'result':'play';
+  document.body.dataset.page=intro?'intro':reveal?'result':'play';
   story.replaceChildren();
   pulse=performance.now();
-  remaining=counts[step];
+  const candidates=pools[step];
+  remaining=candidates.length;
+  if(!reveal) displayField(candidates);
   if(reduced) drawSky(0,0);
   if(intro){
-    display(catalog.find(item=>item.no==='010'));
     add('div','SEKIBO  /  RESONANCE','kicker');
     add('h1','石棒共鳴');
     add('p','あなたは、どんな石棒？\n日常の選択と、石に惹かれる直感。\n10の質問で、あなたに似た一本を探します。','lead');
     action('石棒診断をはじめる',()=>show(),'primary');
     add('p','石棒スキャナー収録の3D記録 '+catalog.length+'件から　約2分','detail');
-  }else if(done){
-    result(rank());
+  }else if(reveal){
+    result(candidates);
     chime(659);
+  }else if(done){
+    add('div',catalog.length+'件から残った3件','kicker');
+    add('h2','あなたと響き合うのは？');
+    action('診断結果を見る',()=>show(false,true),'primary');
   }else{
-    const ranked=rank();
-    display(step?ranked[0]:catalog.find(item=>item.no==='021'));
     add('div','Q '+String(step+1).padStart(2,'0')+' / 10　　候補 '+remaining+'件','kicker');
     add('h2',questions[step][0],'question');
     questions[step][1].forEach((_,position)=>{
       const value=(position+step)%4;
-      const button=action(questions[step][1][value],()=>{
-        answers.push(value);
-        show();
-      },'answer');
+      const button=action(questions[step][1][value],()=>answerQuestion(value),'answer');
       button.dataset.letter='ABCD'[position];
     });
-    const list=add('details','','candidates');
-    const summary=document.createElement('summary');
-    summary.textContent='候補の3D記録を見比べる（'+remaining+'件）';
-    const rail=document.createElement('div');
-    rail.className='rail';
-    list.append(summary,rail);
-    const candidates=ranked.slice(0,remaining);
-    if(!step) candidates.unshift(...candidates.splice(candidates.findIndex(item=>item.no==='021'),1));
-    for(const item of candidates){
-      const thumb=document.createElement('button');
-      thumb.setAttribute('aria-label','No.'+item.no+' '+title(item)+'を3Dで見る');
-      const image=new Image();
-      image.loading='lazy';
-      image.src=imagePath(item);
-      image.alt='';
-      thumb.append(image);
-      thumb.onclick=()=>openMuseum(item);
-      rail.append(thumb);
-    }
-    guide.textContent=(step?'現在の候補　':'資料例　')+guide.textContent;
   }
   if(!intro) action(step?'‹　ひとつ戻る':'‹　タイトルに戻る',()=>{
-    if(step) answers.pop();
+    if(reveal) return show();
+    if(step){
+      answers.pop();
+      pools.pop();
+    }
     show(step===0);
   },'back');
   if(!reduced) story.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:370,easing:'ease-out'});
