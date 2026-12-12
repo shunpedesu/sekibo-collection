@@ -30,3 +30,5 @@
 ## ビルド番号
 
 画面表示と `package.json`、`scripts/patch-ios.sh` の公開版番号をそろえる。Codemagicの `BUILD_NUMBER` をiOSビルド番号に使う。
+
+2026-12-12: v1.9.0 のWeb素材を `npm run ios:sync` で同期。CocoaPodsとXcodeがないため、IPA作成とiPhone実機確認は未実施。

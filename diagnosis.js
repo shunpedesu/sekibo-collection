@@ -306,8 +306,8 @@ function show(intro=false,reveal=false){
   if(!reveal) displayField(candidates);
   if(reduced) drawSky(0,0);
   if(intro){
-    add('div','SEKIBO  /  RESONANCE','kicker');
-    add('h1','石棒共鳴');
+    add('div','SEKIBO  /  DISCOVERY','kicker');
+    add('h1','石棒診断');
     add('p','あなたは、どんな石棒？\n日常の選択と、石に惹かれる直感。\n10の質問で、あなたに似た一本を探します。','lead');
     action('石棒診断をはじめる',()=>show(),'primary');
     add('p','石棒スキャナー収録の3D記録 '+catalog.length+'件から　約2分','detail');
