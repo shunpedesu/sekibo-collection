@@ -2,27 +2,29 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#26201a">
-<title>あなたの石棒、発掘します。｜石棒コレクション</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#26201a;color:#fff1da;font:16px/1.65 "Hiragino Sans","Yu Gothic",sans-serif}main{width:min(100% - 32px,620px);margin:24px auto 50px}a{color:#ffdb9f}h1,h2,p{margin:0 0 14px}h1{font-size:clamp(24px,6.5vw,38px);line-height:1.3;margin-top:24px}h2{font-size:1.25rem}.tray{list-style:none;padding:12px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:#372b21;border:1px solid #82694a;border-radius:8px}.tray li{display:grid;place-items:center;min-height:72px;background:#47372a;border-radius:4px;transition:opacity .35s}.tray li::before{content:"";width:var(--width);height:44px;background:linear-gradient(105deg,#8f6749,#dcaf7f 36%,#77543e);border-radius:60% 48% 35% 45%;transform:rotate(var(--tilt))}.tray li.buried{opacity:.2}.panel{padding:clamp(16px,5vw,30px);background:#3c2e24;border:1px solid #82694a;border-radius:12px}.progress,small{color:#f4ce9b}button{display:block;width:100%;font:inherit;text-align:left;color:inherit;background:#554130;border:1px solid #a48362;border-radius:6px;padding:10px 13px;min-height:44px;margin-top:8px;cursor:pointer}button:hover{background:#6a4e37}button.primary{background:#f1c580;color:#302219;font-weight:bold}a:focus-visible,button:focus-visible{outline:3px solid #ffdc95;outline-offset:3px}iframe{border:0;width:100%;aspect-ratio:4/3;margin:12px 0}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.tray li{transition:none}}
-</style>
-<script src="diagnosis.js" defer></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>石棒共鳴｜あなたと響き合う一本</title>
+<meta name="theme-color" content="#061619">
+<link rel="stylesheet" href="resonance.css">
+<script defer src="stone.js"></script>
+<script defer src="diagnosis.js"></script>
 </head>
 <body>
+<header><a href="index.html">‹　石棒コレクション</a><button id="sound" aria-pressed="false">♪　音 OFF</button></header>
 <main>
-<a href="index.html">← 石棒コレクション</a>
-<h1>あなたの石棒、発掘します。</h1>
-<p id="intro">4つの質問から、あなたがじっくり眺めたくなる一本を探します。</p>
-<p id="remaining" class="progress" aria-live="polite"></p>
-<ul id="tray" class="tray" aria-label="発掘中の候補"></ul>
-<section class="panel" aria-labelledby="heading">
-<p id="progress" class="progress"></p>
-<h2 id="heading" tabindex="-1">発掘をはじめよう</h2>
-<div id="content"><button id="start" class="primary" type="button">発掘する</button></div>
-<button id="back" type="button" hidden>前の質問に戻る</button>
+<section id="scene" aria-label="石棒の立体イメージ">
+  <canvas id="orbit" aria-hidden="true"></canvas>
+  <canvas id="stone" tabindex="0" aria-label="石棒をドラッグまたは矢印キーで回転"></canvas>
+  <div id="guide">↔　ドラッグで回す</div>
 </section>
+<section id="story" aria-live="polite"></section>
 </main>
-</body>
-</html>
+<footer>演出用の造形モデル　◇　実資料は診断後にSketchfabで観察できます</footer>
+<dialog id="museum">
+  <button id="close">閉じる　×</button>
+  <h2 id="object"></h2>
+  <div id="viewer"></div>
+  <p id="look"></p>
+  <a id="source" target="_blank" rel="noopener">石棒クラブの資料をSketchfabで開く ↗</a>
+</dialog>
+</body></html>

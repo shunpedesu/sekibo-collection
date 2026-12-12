@@ -2,7 +2,7 @@ import { cpSync, mkdirSync, rmSync } from 'node:fs';
 
 rmSync('www', { recursive: true, force: true });
 mkdirSync('www');
-for (const file of ['index.html', 'diagnosis.html', 'diagnosis.js', 'about.html', 'privacy.html', 'pixel.css', 'pixel.js', 'title-logo-v1.png', 'title-background-v1.png']) {
+for (const file of ['index.html', 'diagnosis.html', 'diagnosis.js', 'stone.js', 'resonance.css', 'about.html', 'privacy.html', 'pixel.css', 'pixel.js', 'title-logo-v1.png', 'title-background-v1.png']) {
   cpSync(file, `www/${file}`);
 }
 cpSync('icons', 'www/icons', { recursive: true });
