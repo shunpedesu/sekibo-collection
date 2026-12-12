@@ -229,6 +229,71 @@ function restart(){
   pools.length=1;
   show(true);
 }
+const skip=document.querySelector('#skip');
+const discovery=document.querySelector('#discovery');
+let beatTimer;
+let revealTimer;
+let finishTimer;
+function heartbeat(){
+  if(!finale) return;
+  const elapsed=(performance.now()-finale.start)/1000;
+  if(elapsed>2.75) return;
+  if(audio && sound.getAttribute('aria-pressed')==='true'){
+    const note=audio.createOscillator();
+    const volume=audio.createGain();
+    const now=audio.currentTime;
+    note.frequency.setValueAtTime(135,now);
+    note.frequency.exponentialRampToValueAtTime(45,now+.25);
+    volume.gain.setValueAtTime(.001,now);
+    volume.gain.exponentialRampToValueAtTime(.22,now+.02);
+    volume.gain.exponentialRampToValueAtTime(.001,now+.26);
+    note.connect(volume).connect(audio.destination);
+    note.start();
+    note.stop(now+.27);
+  }
+  beatTimer=setTimeout(heartbeat,680-elapsed*166);
+}
+function finishReveal(){
+  if(!finale) return;
+  clearTimeout(beatTimer);
+  clearTimeout(revealTimer);
+  clearTimeout(finishTimer);
+  finale=null;
+  document.body.classList.remove('falling','discovered');
+  document.querySelector('main').inert=false;
+  show(false,true);
+  exhibit.focus({preventScroll:true});
+}
+function startReveal(){
+  if(reduced) return show(false,true);
+  if(finale) return;
+  const bounds=scene.getBoundingClientRect();
+  const stones=[...tiles.values()].map(tile=>{
+    const image=tile.querySelector('img');
+    const rect=image.getBoundingClientRect();
+    return {image,size:rect.width,x:rect.left+rect.width/2-bounds.left-bounds.width/2,
+      y:rect.top+rect.height/2-bounds.top-bounds.height*.47};
+  });
+  const winner=pools.at(-1)[0];
+  discovery.querySelector('img').src=imagePath(winner);
+  discovery.querySelector('strong').textContent=title(winner);
+  finale={stones,start:performance.now()};
+  document.body.classList.add('falling');
+  document.querySelector('main').inert=true;
+  skip.focus({preventScroll:true});
+  heartbeat();
+  revealTimer=setTimeout(()=>{
+    document.body.classList.add('discovered');
+    chime(196);
+    chime(294);
+    chime(493);
+  },3420);
+  finishTimer=setTimeout(finishReveal,5500);
+}
+skip.onclick=finishReveal;
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && finale) finishReveal();
+});
 function show(intro=false,reveal=false){
   const step=answers.length;
   const done=step===questions.length;
@@ -236,6 +301,7 @@ function show(intro=false,reveal=false){
   story.replaceChildren();
   pulse=performance.now();
   const candidates=pools[step];
+  targetDepth=reveal ? .26 : step/questions.length;
   remaining=candidates.length;
   if(!reveal) displayField(candidates);
   if(reduced) drawSky(0,0);
@@ -247,11 +313,11 @@ function show(intro=false,reveal=false){
     add('p','石棒スキャナー収録の3D記録 '+catalog.length+'件から　約2分','detail');
   }else if(reveal){
     result(candidates);
-    chime(659);
+    if(reduced) chime(659);
   }else if(done){
     add('div',catalog.length+'件から残った3件','kicker');
     add('h2','あなたと響き合うのは？');
-    action('診断結果を見る',()=>show(false,true),'primary');
+    action('運命の一本を見届ける',startReveal,'primary');
   }else{
     add('div','Q '+String(step+1).padStart(2,'0')+' / 10　　候補 '+remaining+'件','kicker');
     add('h2',questions[step][0],'question');
@@ -270,7 +336,7 @@ function show(intro=false,reveal=false){
     show(step===0);
   },'back');
   if(!reduced) story.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:370,easing:'ease-out'});
-  chime([196,220,247,294,330,392,440,494,587,659,784][step]);
+  if(!reveal) chime([196,220,247,294,330,392,440,494,587,659,784][step]);
   window.scrollTo(0,0);
 }
 show(true);

@@ -66,12 +66,155 @@ new ResizeObserver(() => {
   sky.height=Math.round(sky.clientHeight*ratio);
   if(reduced) drawSky(0,0);
 }).observe(sky);
+const space=document.querySelector('#space');
+const ctx=space.getContext('2d');
+const stars=Array.from({length:640},()=>({
+  phase:Math.random(), angle:Math.random()*tau, weight:Math.random(), warm:Math.random()>.65
+}));
+const scene=document.querySelector('#scene');
+let depth=0;
+let targetDepth=0;
+let travel=0;
+let finale=null;
+let centerX=0;
+let centerY=0;
+function resizeSpace(){
+  const ratio=Math.min(devicePixelRatio,1.4);
+  space.width=Math.round(innerWidth*ratio);
+  space.height=Math.round(innerHeight*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+}
+resizeSpace();
+window.addEventListener('resize',resizeSpace);
+const clamp=value=>Math.min(1,Math.max(0,value));
+function smooth(value){
+  const x=clamp(value);
+  return x*x*(3-2*x);
+}
+function halo(radius,stops){
+  const gradient=ctx.createRadialGradient(0,0,0,0,0,radius);
+  for(const [position,color] of stops) gradient.addColorStop(position,color);
+  ctx.fillStyle=gradient;
+  ctx.fillRect(-radius,-radius,radius*2,radius*2);
+}
+function drawHole(radius){
+  ctx.save();
+  ctx.scale(radius,radius);
+  ctx.rotate(-.24);
+  halo(3.2,[[0,'#020104'],[.31,'#e89158'],[.35,'#e26b2e77'],[.49,'#51366955'],[1,'#12253800']]);
+  ctx.save();
+  ctx.scale(1,.23);
+  ctx.globalCompositeOperation='lighter';
+  halo(5,[[0,'#fff4ce'],[.29,'#ffab50cc'],[.57,'#e7652977'],[1,'#c4763200']]);
+  for(let i=0;i<64;i++){
+    const star=stars[i];
+    const start=star.angle+travel*18/(1+star.phase*2);
+    ctx.beginPath();
+    ctx.arc(0,0,1+star.phase*3.8,start,start+.3+star.weight*2);
+    ctx.strokeStyle=i%3?'#ffd59688':'#f0844766';
+    ctx.lineWidth=.009+.03*star.weight;
+    ctx.stroke();
+  }
+  ctx.restore();
+  halo(1.25,[[0,'#000005'],[.77,'#000005'],[.79,'#331416'],[.8,'#fff7ce'],[.82,'#ffb74c'],[.9,'#ffa14450'],[1,'#ffa14400']]);
+  ctx.scale(1,.15);
+  halo(3.3,[[0,'#ffb46244'],[.28,'#ffda8599'],[.6,'#ff942c44'],[1,'#ff942c00']]);
+  ctx.restore();
+}
+function drawSpace(now,dt){
+  const w=innerWidth,h=innerHeight;
+  const extent=Math.hypot(w,h);
+  const unit=Math.min(w,h);
+  const rect=scene.getBoundingClientRect();
+  const t=finale?(now-finale.start)/1000:0;
+  const approach=smooth(t/1.1);
+  const surge=smooth(t/2.6);
+  const dark=smooth((t-2.6)/.45);
+  const birth=smooth((t-3.42)/.46);
+  depth+=(targetDepth-depth)*(1-Math.exp(-dt*2));
+  travel+=dt*(.021+.10*depth*depth+surge*.6);
+  centerX=rect.left+rect.width/2;
+  centerY=rect.top+rect.height*.47;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='rgba(0,1,11,'+(.26+depth*.57+approach*.16)+')';
+  ctx.fillRect(0,0,w,h);
+  ctx.save();
+  ctx.translate(centerX+(w/2-centerX)*approach,centerY+(h/2-centerY)*approach);
+  ctx.globalAlpha=1-dark;
+  const radius=unit*(.047+depth*.135+approach*.048)*(1+.9*surge)*(1-dark);
+  if(radius>0){
+    ctx.save();
+    ctx.globalAlpha*=(.18+.82*depth);
+    drawHole(radius);
+    ctx.restore();
+    const twist=1+depth*3+surge*4;
+    for(const star of stars){
+      const u=(star.phase+travel)%1;
+      const angle=star.angle+twist*u*u+travel;
+      const distance=radius+extent*(1-u)**2;
+      const tail=(.002+.012*depth+.055*surge)*(.2+star.weight);
+      const end=angle-tail*(1+twist*u);
+      const outer=distance+extent*tail*(1-u);
+      ctx.globalAlpha=(1-dark)*(.18+.68*depth+surge*.14)*Math.sin(u*Math.PI)*star.weight;
+      ctx.strokeStyle=star.warm?'#ffcd83':'#96e6f4';
+      ctx.lineWidth=.6+star.weight*1.2;
+      ctx.beginPath();
+      ctx.moveTo(distance*Math.cos(angle),distance*Math.sin(angle));
+      ctx.lineTo(outer*Math.cos(end),outer*Math.sin(end));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  if(!finale) return;
+  if(t<2.8){
+    finale.stones.forEach(({image,x,y,size},i)=>{
+      if(!image.naturalWidth) return;
+      const progress=clamp((t-1.23-i*.32)/.84);
+      const spin=t*t*2.5;
+      const angle=Math.atan2(y,x)+spin;
+      const distance=Math.hypot(x,y)*(1-approach)+unit*.33*approach;
+      const r=distance*(1-progress**2);
+      const diameter=(size*(1-approach)+unit*.29*approach)*(1-progress**2);
+      if(diameter<1) return;
+      ctx.save();
+      ctx.translate(centerX+(w/2-centerX)*approach+r*Math.cos(angle),centerY+(h/2-centerY)*approach+r*Math.sin(angle));
+      ctx.rotate(spin);
+      ctx.beginPath();
+      ctx.arc(0,0,diameter/2,0,tau);
+      ctx.fillStyle='#ddd';
+      ctx.fill();
+      ctx.clip();
+      const height=diameter*image.naturalHeight/image.naturalWidth;
+      ctx.drawImage(image,-diameter/2,-height/2,diameter,height);
+      ctx.restore();
+    });
+  }
+  if(t>3.42){
+    ctx.save();
+    ctx.translate(w/2,h/2);
+    const age=t-3.42;
+    halo(unit*(.1+birth),[[0,'#fffae6'],[.25,'#ffbd6277'],[1,'#5acdae00']]);
+    for(const star of stars){
+      const r=unit*age*(.22+star.weight);
+      ctx.strokeStyle=star.warm?'#ffd28e':'#c6ffff';
+      ctx.globalAlpha=star.phase*(1-smooth(age/1.65));
+      ctx.beginPath();
+      ctx.moveTo(r*Math.cos(star.angle),r*Math.sin(star.angle));
+      ctx.lineTo(r*1.14*Math.cos(star.angle),r*1.14*Math.sin(star.angle));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
 let previous=0;
 function animate(now){
   if(reduced) return;
   requestAnimationFrame(animate);
   if(now-previous<40) return;
+  drawSpace(now,Math.min(.1,(now-previous)/1000));
   previous=now;
+  if(finale) return;
   drawSky(now/1000,Math.max(0,1-(now-pulse)/850));
 }
 requestAnimationFrame(animate);
