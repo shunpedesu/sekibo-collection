@@ -186,3 +186,6 @@ GitHubリポジトリとCodemagicの接続、Apple Developer上のApp IDと署�
 ### 1.9.0 — 石棒診断とタイトル画面（2026-12-12 開発版）
 
 - 石棒診断に改名。ドット絵ロゴと9作品のイラストを反映。上部から石棒診断を開けるよう変更。
+
+2026-12-12 Web本番公開。ver. 1.9.0、ソース 2000085、Vercel Deployment ID dpl_F5cY28mkvrMdciweY2Jbv3rSBKAL。https://sekibo-collection.vercel.app/
+
