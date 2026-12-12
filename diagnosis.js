@@ -1,21 +1,7 @@
-const records = [
-  ['8d4fbf92d8f64b368515224906ac2f6e','石棒原石','余白を見つける人','形が決まる前に、いくつもの行き先が見える。何になるか分からない時間を、もう少し楽しめる人。','端から端まで目でたどってみて。あなたなら、どの線を残す？'],
-  ['a2bfa2c8aeb14b7b9e0a91b52230d038','石棒剥離','最初の一手を刻む人','ひとつ欠けると、新しい面が現れる。小さなきっかけから景色を変えるのが得意な人。','剥離は、石を打ち欠く工程。平らな面と面が出会う境目を探そう。'],
-  ['13c4db052fea49c0842d990603be7d37','石棒敲打','手の記憶を拾う人','指先に伝わる小さな違いが気になる。出来上がったものの向こうに、誰かが過ごした時間を見つける人。','敲打（こうだ）は、石をたたいて形を整える工程。近づいて表面の小さなくぼみを探そう。'],
-  ['ea510ce736104fbbb5f63a47f235a4a3','石棒研磨','静かに磨き続ける人','何度も同じところを通るうちに、少しずつ手ざわりが変わる。そのわずかな変化を喜べる人。','塩屋金清神社遺跡の資料。角度を変えて、磨いた面がどこまで続くか追ってみよう。'],
-  ['40c58a6b134744b0af5113741ce6b9b5','大型石棒（敲打）','大きな夢をたたく人','遠くに思い描く形があるから、一打ずつ進んでいける。手のひらの仕事と、大きな景色を行き来する人。','全体を眺めてから、表面の一点に寄ってみよう。この広さをたたく時間を想像してみて。'],
-  ['65b59a9d43e84d1ab389bc1ca902d1fc','大型石棒（研磨）','輪郭を描く人','細かなところを整えたら、一歩引いて眺めたくなる。全体がすっとひとつにまとまる瞬間を知っている人。','横向きにしてから、端の方へ回り込もう。磨かれた面と全体の曲線を見比べてみて。']
-];
 const story = document.querySelector('#story');
 const sound = document.querySelector('#sound');
 const museum = document.querySelector('#museum');
 let audio;
-let stage = 0;
-let light = -.75;
-let rhythm = 0;
-let process = 0;
-let perspective = 0;
-let hits = [];
 function chime(note) {
   if(!audio || sound.getAttribute('aria-pressed')!=='true') return;
   for(const ratio of [1,2.71,4.08]){
@@ -49,159 +35,181 @@ function action(text,callback,style=''){
   button.onclick=callback;
   return button;
 }
-function slider(title,values,index,change){
-  const label=add('label','');
-  label.htmlFor='control';
-  const input=add('input','');
-  input.type='range';
-  input.id='control';
-  input.min=0;
-  input.max=values.length-1;
-  input.value=index;
-  input.oninput=()=>{
-    const value=Number(input.value);
-    label.textContent=title+'　'+values[value];
-    input.setAttribute('aria-valuetext',values[value]);
-    change(value);
-  };
-  input.oninput();
+
+// 前半は日常、後半は直感。同じ軸を別の場面から二度ずつ見る。
+const questions = [
+  ['ぽっかり空いた日曜日。何をして過ごす？', ['家でどっしり腰を据える','近所の喫茶店でひと休み','気になる街を歩き回る','行けるところまで電車に乗る']],
+  ['旅先で、もう一度見たい景色は？', ['夜更けの路地','雨に煙る山','朝もやの湖','光がはねる川面']],
+  ['友だちが悩みを打ち明けてくれた。まず、どうする？', ['自分の意見をまっすぐ伝える','一緒に問題を整理する','似た経験をそっと話す','うなずきながら最後まで聞く']],
+  ['小さなお店を開くなら、どんな店？', ['毎日ちがうものが並ぶ古道具屋','季節で変わる花屋','いつものパンが並ぶ店','ひとつの味を極めた専門店']],
+  ['一日が終わって、ほっとする瞬間は？', ['ひとりで夜風に当たる','静かな部屋で本を開く','誰かとお茶を飲む','みんなで鍋を囲む']],
+  ['川原で石をひとつ拾うなら？', ['ずっしり手に収まる石','少し幅のある平たい石','指に沿う細身の石','すっと長い、枝のような石']],
+  ['展示室で足が止まるのは、どんな色？', ['墨のような深い色','落ち着いた灰色','淡い砂の色','光を返す白っぽい色']],
+  ['石をくるりと回したとき、どこに目がいく？', ['鋭く切り替わる角','まっすぐな側面','緩やかな曲線','ころんと丸い先端']],
+  ['指でなぞってみたいのは？', ['色も模様も次々に変わる石肌','ところどころにある斑点','同じ調子で続く細かな粒','ひと色に見える静かな面']],
+  ['この一本を飾るなら、どの光の中に？', ['青い月明かり','涼しい木陰','夕暮れの窓辺','たき火のすぐそば']]
+];
+const axes = [
+  ['腰を据えて楽しむ','遠くまで足を伸ばす','幅のある姿','すっと伸びた姿','端から端まで、幅が変わるところを追ってみよう。'],
+  ['静かな陰影を味わう','光を見つける','深い色合い','明るい色合い','一周回して、明るい面と暗い面の境を探してみよう。'],
+  ['輪郭をはっきりさせる','相手を包み込む','角のある輪郭','丸みのある輪郭','端からのぞくと、横から見た輪郭とどう違うかな。'],
+  ['変化を面白がる','ひとつを極める','表情の変化','まとまりのある石肌','近づいたときに初めて見える模様を探してみよう。'],
+  ['自分の時間を大切にする','ぬくもりを分け合う','涼しげな色','温かみのある色','ぐるっと背面まで回して、色の違いを探してみよう。']
+];
+const portraits = [
+  ['休みの日に自分の居場所で深呼吸できるのが、あなたの強み。','知らない景色へ一歩踏み出すと、気持ちも動き始めるタイプです。'],
+  ['薄暗い時間にしか見えない、景色の小さな変化を拾える人です。','ぱっと視界がひらける瞬間を、あとから何度も思い出せる人です。'],
+  ['誰かが迷うとき、絡まった話の糸口を一緒に探せる人です。','友だちが自分の言葉を見つけるまで、そばにいられる人です。'],
+  ['見慣れた場所に少しずつ新しいものを持ち込むのが得意そう。','いつものものを、いつも通りに届ける。その積み重ねを楽しめる人です。'],
+  ['ひとりに戻れる時間が、明日の元気を少しずつ満たしてくれます。','一日の終わりに誰かと食卓を囲むと、肩の力がほどけるタイプです。']
+];
+const answers=[];
+const exhibit=document.querySelector('#exhibit');
+const preview=document.querySelector('#preview');
+const guide=document.querySelector('#guide');
+const counts=[catalog.length,85,69,54,41,30,21,14,9,5,3];
+const imagePath=record=>'specimens/'+record.no+'.jpg';
+function reference(record){
+  if(record.no==='015') return '第79図11';
+  return record.name.match(/第\d+図\d+/)?.[0] || record.no;
 }
-function tap(){
-  if(stage!==2 || hits.length>=4) return;
-  hits.push(performance.now());
-  resonate(true);
-  if(navigator.vibrate) navigator.vibrate(15);
-  chime([185,220,277,370][hits.length-1]);
-  goal.finish=.13+hits.length*.12;
-  document.querySelector('#strike').textContent='◆ '.repeat(hits.length)+'◇ '.repeat(4-hits.length);
-  if(hits.length===4){
-    rhythm=hits[3]-hits[0]<1500?1:0;
-    document.querySelector('#strike').disabled=true;
-    const next=action('この響きで進む',()=>show(3),'primary');
-    story.insertBefore(next,story.querySelector('.back'));
-  }
+function title(record){
+  const figure=reference(record);
+  if(record.name.startsWith('Sekibo')) return record.name;
+  if(record.no==='010') return '堂ノ前遺跡の石棒';
+  if(record.no==='153') return '塩屋金清神社遺跡の石棒 №585';
+  if(Number(record.no)<=21) return record.name.split('（飛騨')[0];
+  return '石棒　'+figure;
 }
-function resultIndex(){
-  // 工程を軸に、光・打つ速さ・見る距離で近い資料を選ぶ。
-  const close=perspective===0;
-  const side=Math.abs(light)>.6;
-  const scores=[
-    Number(process===0)*5 + Number(!rhythm)+Number(!side),
-    Number(process===0)*3 + rhythm*2 + Number(side),
-    Number(process===1)*4 + Number(close)*2 + Number(side),
-    Number(process===2)*4 + Number(close)*2 + Number(!side),
-    Number(process===1)*4 + Number(!close)*2 + rhythm,
-    Number(process===2)*4 + Number(!close)*2 + Number(!rhythm)
-  ];
-  return scores.indexOf(Math.max(...scores));
+function rank(){
+  const scores=catalog.map(record=>{
+    let distance=0;
+    answers.forEach((answer,i)=>{
+      distance+=(record.traits[i%axes.length]-answer)**2;
+    });
+    return {record,distance};
+  });
+  scores.sort((a,b)=>a.distance-b.distance || a.record.no.localeCompare(b.record.no));
+  return scores.map(item=>item.record);
+}
+function finalists(ranked){
+  const seen=new Set();
+  return ranked.filter(record=>{
+    const key=reference(record);
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0,3);
 }
 function openMuseum(record){
-  const [id,title,,,tip]=record;
-  document.querySelector('#object').textContent=title;
-  document.querySelector('#look').textContent=tip;
-  document.querySelector('#source').href='https://sketchfab.com/3d-models/'+id;
+  document.querySelector('#object').textContent=title(record);
+  document.querySelector('#look').textContent=[record.name,record.credit,'飛騨みやがわ考古民俗館・石棒クラブ　CC BY 4.0'].filter(Boolean).join('\n');
+  document.querySelector('#source').href='https://sketchfab.com/3d-models/'+record.id;
   const frame=document.createElement('iframe');
-  frame.title=title+'｜石棒クラブ';
-  frame.src='https://sketchfab.com/models/'+id+'/embed';
-  frame.allowFullscreen=true;
+  frame.title=title(record)+'｜石棒クラブ';
+  frame.src='https://sketchfab.com/models/'+record.id+'/embed?autostart=1';
+  frame.allow='autoplay; fullscreen';
+
   document.querySelector('#viewer').replaceChildren(frame);
   museum.showModal();
 }
 document.querySelector('#close').onclick=()=>museum.close();
 museum.onclose=()=>document.querySelector('#viewer').replaceChildren();
-function show(page){
-  stage=page;
-  document.body.dataset.page=page===0?'intro':page===5?'result':'play';
+function display(record){
+  preview.src=imagePath(record);
+  preview.alt=record.name;
+  guide.textContent='No.'+record.no+'　'+title(record);
+  exhibit.onclick=()=>openMuseum(record);
+  if(!reduced) preview.animate([{opacity:.25,transform:'scale(.82)'},{opacity:1,transform:'scale(1)'}],{duration:550,easing:'ease-out'});
+}
+function result(ranked){
+  const [winner,...others]=finalists(ranked);
+  display(winner);
+  const matches=axes.map((axis,i)=>{
+    const value=winner.traits[i];
+    const direction=value>=1.5?1:0;
+    const fit=Math.abs(value-answers[i+5]);
+    return {axis,i,direction,fit};
+  }).sort((a,b)=>a.fit-b.fit);
+  const [first,second]=matches;
+  const personal=matches.slice().sort((a,b)=>Math.abs(answers[b.i]-1.5)-Math.abs(answers[a.i]-1.5));
+  const [main,extra]=personal;
+  const side=Number(answers[main.i]>=2);
+  add('div','あなたと響き合う一本　/　No.'+winner.no,'kicker');
+  add('h2',main.axis[side]+'人');
+  add('p','「'+questions[main.i][1][answers[main.i]]+'」を選んだあなた。'+portraits[main.i][side]+portraits[extra.i][Number(answers[extra.i]>=2)]);
+  add('h2',title(winner));
+  add('p','「'+questions[first.i+5][1][answers[first.i+5]]+'」に惹かれたあなたに選んだのは、この一本。見どころは'+first.axis[2+first.direction]+'と'+second.axis[2+second.direction]+'。'+first.axis[4]);
+  add('p',winner.name,'detail');
+  action('この石棒を3Dで観察する',()=>openMuseum(winner),'primary');
+  add('p','ほかにも響き合った石棒','detail');
+  others.forEach((record,i)=>{
+    const button=action((i+2)+'位　'+title(record)+'　↗',()=>openMuseum(record),'alternative');
+    const image=new Image();
+    image.alt='No.'+record.no;
+    image.src=imagePath(record);
+    button.prepend(image);
+  });
+  action('もう一度診断する',()=>{answers.length=0;show(true)});
+}
+function show(intro=false){
+  const step=answers.length;
+  const done=step===questions.length;
+  document.body.dataset.page=intro?'intro':done?'result':'play';
   story.replaceChildren();
-  surface.onclick=page===2?tap:null;
-  document.querySelector('#guide').textContent=drawStone ? (page===2?'石をタップしてたたく':'↔　ドラッグで回す'):'簡易表示';
-  Object.assign(goal,{pitch:.16,tilt:.29,zoom:1,light,finish:1});
-  if(page===0){
-    light=goal.light=-.75;
-    process=0;
-    perspective=0;
-    touched=false;
+  pulse=performance.now();
+  remaining=counts[step];
+  if(reduced) drawSky(0,0);
+  if(intro){
+    display(catalog.find(item=>item.no==='010'));
     add('div','SEKIBO  /  RESONANCE','kicker');
     add('h1','石棒共鳴');
-    add('p','縄文の石に、あなたの光を。\n手のリズムとまなざしから、\n響き合う一本を見つける。','lead');
-    action('石を目覚めさせる',()=>show(1),'primary');
-    add('p','石棒診断　・　全4章　約2分','detail');
-  } else if(page===1){
-    goal.finish=.05;
-    add('div','01 / 04　　原石','kicker');
-    add('h2','どの光で、石を見たい？');
-    add('p','光を動かすと、石の起伏に影が生まれる。心が止まったところで、光を残そう。');
-    slider('光の位置',['左の斜光','左寄り','正面','右寄り','右の斜光'],Math.round(light*2+2),i=>{
-      light=goal.light=(i-2)*.5;
+    add('p','あなたは、どんな石棒？\n日常の選択と、石に惹かれる直感。\n10の質問で、あなたに似た一本を探します。','lead');
+    action('石棒診断をはじめる',()=>show(),'primary');
+    add('p','石棒スキャナー収録の3D記録 '+catalog.length+'件から　約2分','detail');
+  }else if(done){
+    result(rank());
+    chime(659);
+  }else{
+    const ranked=rank();
+    display(step?ranked[0]:catalog.find(item=>item.no==='021'));
+    add('div','Q '+String(step+1).padStart(2,'0')+' / 10　　候補 '+remaining+'件','kicker');
+    add('h2',questions[step][0],'question');
+    questions[step][1].forEach((_,position)=>{
+      const value=(position+step)%4;
+      const button=action(questions[step][1][value],()=>{
+        answers.push(value);
+        show();
+      },'answer');
+      button.dataset.letter='ABCD'[position];
     });
-    action('この光を残す',()=>show(2),'primary');
-  } else if(page===2){
-    hits=[];
-    goal.finish=.13;
-    add('div','02 / 04　　敲打（こうだ）','kicker');
-    add('h2','あなたの間で、四打。');
-    add('p','石をたたき、少しずつ形を整える。石か下の印に、好きな速さで4回触れてみよう。');
-    action('◇ ◇ ◇ ◇',tap).id='strike';
-    document.querySelector('#strike').setAttribute('aria-label','石をたたく');
-  } else if(page===3){
-    add('div','03 / 04　　手ざわり','kicker');
-    add('h2','どの姿を、手元に残す？');
-    add('p','つまみを左右に動かして、石が形を変えていく途中を見比べよう。');
-    slider('工程',['原石のまま','たたいて整えた肌','磨き上げた面'],process,i=>{
-      process=i;
-      goal.finish=[.05,.62,1][i];
-    });
-    action('この姿を選ぶ',()=>show(4),'primary');
-  } else if(page===4){
-    goal.finish=[.05,.62,1][process];
-    add('div','04 / 04　　まなざし','kicker');
-    add('h2','最後に、どこを眺めたい？');
-    add('p','見る距離を切り替えて、気になる方を選ぼう。');
-    const choices=['近づいて、石肌の一粒まで','離れて、端から端まで'].map((option,i)=>action(option,()=>choose(i)));
-    function choose(i){
-      perspective=i;
-      goal.zoom=i===0?2.25:.95;
-      goal.tilt=i===0?.85:.28;
-      choices.forEach((item,j)=>item.setAttribute('aria-pressed',String(i===j)));
+    const list=add('details','','candidates');
+    const summary=document.createElement('summary');
+    summary.textContent='候補の3D記録を見比べる（'+remaining+'件）';
+    const rail=document.createElement('div');
+    rail.className='rail';
+    list.append(summary,rail);
+    const candidates=ranked.slice(0,remaining);
+    if(!step) candidates.unshift(...candidates.splice(candidates.findIndex(item=>item.no==='021'),1));
+    for(const item of candidates){
+      const thumb=document.createElement('button');
+      thumb.setAttribute('aria-label','No.'+item.no+' '+title(item)+'を3Dで見る');
+      const image=new Image();
+      image.loading='lazy';
+      image.src=imagePath(item);
+      image.alt='';
+      thumb.append(image);
+      thumb.onclick=()=>openMuseum(item);
+      rail.append(thumb);
     }
-    choose(perspective);
-    action('響き合う一本を見る',()=>show(5),'primary');
-  } else {
-    const index=resultIndex();
-    const record=records[index];
-    goal.finish=[.05,.28,.62,1,.62,1][index];
-    goal.tilt=-.26;
-    goal.yaw+=Math.PI;
-    if(!reduced){
-      surface.animate([
-        {transform:'scale(1)',opacity:1},
-        {transform:'scale(.28) rotate(-18deg)',opacity:.25,offset:.32},
-        {transform:'scale(1.08)',filter:'brightness(2)',opacity:1,offset:.68},
-        {transform:'scale(1)',filter:'brightness(1)'}
-      ],{duration:1100,easing:'ease-in-out'});
-    }
-    add('div','RESONANCE　/　あなたの一本','kicker');
-    add('h2',record[2]);
-    add('p',record[3]);
-    add('p',[Math.abs(light)>.6?'斜めの光':'正面寄りの光',rhythm?'軽快な四打':'ゆったりした四打',['原石','敲打','研磨'][process],perspective?'全体の輪郭':'石肌の粒'].join('　·　'),'detail');
-    add('h2',record[1]);
-    const clues=[
-      '原石を選んだあなたに、手を加える前の一本を。',
-      '原石を選び、斜めの光と速い四打を重ねたあなたに、石が動き出す最初の工程を。',
-      'たたいた肌を選び、細部や一打の間に惹かれたあなたに。',
-      '磨かれた面を近くで見たいあなたに。',
-      'たたいて整えた姿を、少し離れて眺めたあなたに。',
-      '磨いた姿を引いて眺めたあなたに、全体の線を追える一本を。'
-    ];
-    add('p',clues[index]+' '+record[4]);
-    action('実資料を3Dで見る',()=>openMuseum(record),'primary');
-    action('もう一度、石に触れる',()=>show(0));
+    guide.textContent=(step?'現在の候補　':'資料例　')+guide.textContent;
   }
-  if(page) action('‹　ひとつ戻る',()=>show(page-1),'back');
-  if(!reduced) story.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});
-  resonate();
-  chime([196,220,247,294,330,440][page]);
-  if(page===5) chime(659);
+  if(!intro) action(step?'‹　ひとつ戻る':'‹　タイトルに戻る',()=>{
+    if(step) answers.pop();
+    show(step===0);
+  },'back');
+  if(!reduced) story.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:370,easing:'ease-out'});
+  chime([196,220,247,294,330,392,440,494,587,659,784][step]);
   window.scrollTo(0,0);
 }
-show(0);
+show(true);
